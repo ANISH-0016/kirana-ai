@@ -93,24 +93,27 @@ Run a single backend worker on loopback. There is no authentication, payment, Wh
 
 ## Deployment status
 
-The frontend is deployed publicly on Vercel:
+Verified on 10 December 2026:
 
-- **KIRA LIVE**: https://kirana-ai-demo.vercel.app/voice
-- **Merchant console**: https://kirana-ai-demo.vercel.app/merchant
+- **Source**: https://github.com/ANISH-0016/kirana-ai (branch `main`, release commit `4684fba`)
+- **Frontend (Vercel, production)**: https://kirana-ai-demo.vercel.app — returns HTTP 200; `VITE_API_BASE_URL` is baked into the production bundle at build time.
+  - **KIRA LIVE**: https://kirana-ai-demo.vercel.app/voice
+  - **Merchant console**: https://kirana-ai-demo.vercel.app/merchant
+- **Backend**: not yet deployed. Render free tier (configured in `render.yaml`) is the intended host; it requires one-time dashboard setup. Until the backend URL exists, the deployed frontend honestly reports "Backend offline".
 
 SPA rewrites route every non-API path to `index.html`. The build uses `VITE_API_BASE_URL` as the backend origin; when unset it calls the same origin.
 
-The Python backend is **not** deployed. A persistent SQLite database plus four long-lived FastMCP stdio subprocesses cannot run on Vercel serverless functions, and no approved long-lived host was available for this release. The Vercel site therefore renders the full interface and honestly reports "Backend offline" until it is pointed at a running backend.
+A persistent SQLite database plus four long-lived FastMCP stdio subprocesses cannot run on Vercel serverless functions. Render free web services run the real FastAPI process with genuine MCP subprocesses, **but their disk is ephemeral: `data/kirana.db` is recreated and reseeded on every redeploy, restart or free-instance sleep, so demo data may reset.** No paid infrastructure is used.
 
-To use the deployed frontend with a backend, expose the FastAPI server over HTTPS from a long-lived host, then rebuild with:
+To deploy the backend: create a Render free Blueprint service from this repository (`render.yaml` is picked up automatically), then set `SARVAM_API_KEY` in the Render environment. CORS already allows this Vercel origin (`https://kirana-ai-demo.vercel.app`). If the service is created under a different name, update `VITE_API_BASE_URL` and redeploy the frontend:
 
 ```powershell
-$env:VITE_API_BASE_URL="https://your-backend.example.com"
-cd frontend
-npm run build
-vercel deploy --prod
+# after the backend URL is known
+vercel env rm VITE_API_BASE_URL production
+"https://your-render-service.onrender.com" | vercel env add VITE_API_BASE_URL production
+vercel --prod   # run from the repository root
 ```
 
-For local judging, run both commands above and use http://127.0.0.1:5173/voice. Do not claim that the Vercel deployment persists SQLite data or executes MCP tools remotely.
+For local judging, run both commands in Start and use http://127.0.0.1:5173/voice. Do not claim that the Vercel deployment persists SQLite data or executes MCP tools remotely.
 
 Sarvam reference: https://docs.sarvam.ai/api/token-factory/models
