@@ -1,20 +1,17 @@
 # Render free web service — FastAPI + SQLite + MCP stdio subprocesses.
-# NOTE: free instances have an EPHERAL disk. data/kirana.db is recreated and
+# NOTE: free instances have an EPHEMERAL disk. data/kirana.db is recreated and
 # reseeded (seed() runs in app lifespan) on every redeploy/restart/sleep.
-# Acceptable for demos only; not persistent storage.
+# Demo data may reset after service restarts — acceptable for demos only.
 services:
   - type: web
     name: kirana-os-api
     runtime: python
-    freeInstanceType: starter
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn backend.app:app --host 0.0.0.0 --port $PORT
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.15
       - key: SARVAM_API_KEY
-        sync: false # set in Render dashboard; never commit
+        sync: false # set in Render dashboard; never committed
       - key: SARVAM_MODEL
         value: sarvam-105b
       - key: SARVAM_STT_MODEL
@@ -22,4 +19,4 @@ services:
       - key: SARVAM_TTS_MODEL
         value: "bulbul:v3"
       - key: CORS_ORIGINS
-        value: https://kirana-ai.vercel.app # update after first Vercel deploy
+        value: https://kirana-ai-demo.vercel.app # actual Vercel production origin
