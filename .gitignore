@@ -1,0 +1,17 @@
+.env
+.venv/
+node_modules/
+dist/
+*.db*
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
+.vercel/
+*.log
+*.wav
+*.webm
+*.mp3
+.env.*
+.vercel
+.env*
+!.env.example
